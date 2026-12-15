@@ -1,0 +1,134 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { addToCart } from '@/features/cart/actions'
+import { ProductPhoto } from '@/features/catalog/components/product-photo'
+import { getProduct } from '@/features/catalog/queries'
+import { formatPrice } from '@/features/catalog/types'
+import type { Metadata } from 'next'
+import { connection } from 'next/server'
+import { cache } from 'react'
+
+const readProduct = cache(getProduct)
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/perfumes/[slug]'>): Promise<Metadata> {
+  await connection()
+  const { slug } = await params
+  const product = await readProduct(slug)
+  return product
+    ? { title: product.name, description: product.description }
+    : { title: '향수 상세' }
+}
+
+function validSource(source: string | null) {
+  if (!source) return null
+  try {
+    const url = new URL(source)
+    return url.protocol === 'https:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+export default async function ProductPage({
+  params,
+}: PageProps<'/perfumes/[slug]'>) {
+  await connection()
+  const { slug } = await params
+  const product = await readProduct(slug)
+  if (!product) notFound()
+  const source = validSource(product.source_url)
+  const notes = [
+    { label: '탑', values: product.top_notes },
+    { label: '미들', values: product.middle_notes },
+    { label: '베이스', values: product.base_notes },
+  ]
+
+  return (
+    <div className="container page-section">
+      <Link href="/perfumes" className="text-link">
+        ← 향수 컬렉션
+      </Link>
+      <div className="product-detail">
+        <div className="detail-image">
+          <ProductPhoto
+            family={product.family_slug}
+            src={product.image_url}
+            alt={
+              product.image_url
+                ? product.name
+                : `${product.family_name} 계열 연출 이미지`
+            }
+            eager
+          />
+        </div>
+        <div className="detail-copy">
+          <p className="eyebrow">
+            {product.brand} · {product.family_name}
+          </p>
+          <h1 className="page-title">{product.name}</h1>
+          <p className="detail-price">
+            {formatPrice(product.price_krw)} <span>{product.volume_ml} mL</span>
+          </p>
+          {product.description && (
+            <p className="detail-description">{product.description}</p>
+          )}
+          <h2 className="section-small-title">향 노트</h2>
+          <dl className="notes">
+            {notes.map(({ label, values }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{values.length ? values.join(', ') : '—'}</dd>
+              </div>
+            ))}
+          </dl>
+          <dl className="detail-facts">
+            {product.seasons.length > 0 && (
+              <div>
+                <dt>추천 계절</dt>
+                <dd>{product.seasons.join(', ')}</dd>
+              </div>
+            )}
+            {product.longevity && (
+              <div>
+                <dt>예상 지속력</dt>
+                <dd>{product.longevity}</dd>
+              </div>
+            )}
+          </dl>
+          {product.stock ? (
+            <form action={addToCart} className="detail-form">
+              <input type="hidden" name="productId" value={product.id} />
+              <label className="field">
+                <span>수량</span>
+                <input
+                  type="number"
+                  name="quantity"
+                  min={1}
+                  max={Math.min(10, product.stock)}
+                  defaultValue={1}
+                  required
+                />
+              </label>
+              <button type="submit" className="button">
+                장바구니 담기
+              </button>
+            </form>
+          ) : (
+            <p className="notice" role="status">
+              현재 품절입니다.
+            </p>
+          )}
+          {source && (
+            <p>
+              <a className="text-link" href={source} rel="noopener noreferrer">
+                상품 출처
+              </a>
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

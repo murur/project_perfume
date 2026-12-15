@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
+import { Footer } from '@/components/layout/footer'
 import { Header } from '@/components/layout/header'
 
 export default function StoreLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
-      <main>{children}</main>
+      <main id="main">{children}</main>
+      <Footer />
     </>
   )
 }

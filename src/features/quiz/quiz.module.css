@@ -1,0 +1,149 @@
+.shell {
+  padding-block: clamp(2.75rem, 7vw, 6rem);
+}
+
+.intro {
+  max-width: 43rem;
+  margin-block-end: 2rem;
+}
+
+.lede {
+  margin-block-start: 0.8rem;
+  color: #5f4e41;
+  line-height: 1.7;
+}
+
+.form,
+.results {
+  max-width: 54rem;
+}
+
+.form,
+.questions,
+.recommendations {
+  display: grid;
+  gap: 1rem;
+}
+
+.question {
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+  border: 1px solid #d6c8b8;
+  background: #fdf9f2;
+}
+
+.legend {
+  max-width: 100%;
+  padding-inline: 0.4rem;
+  color: #3e2e23;
+  font-weight: 650;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.65rem;
+}
+
+.answer {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c4b29f;
+  cursor: pointer;
+}
+
+.answer input {
+  flex-shrink: 0;
+  accent-color: #63462e;
+}
+
+.answer:has(input:checked) {
+  border-color: #70492e;
+  background: #ece0d0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block-start: 0.25rem;
+}
+
+.results {
+  margin-block-start: 3.25rem;
+  padding-block-start: 2rem;
+  border-top: 1px solid #d6c8b8;
+  scroll-margin-block-start: 1.5rem;
+}
+
+.sectionTitle {
+  margin-block-end: 1rem;
+  color: #3e2e23;
+  font-family: Georgia, serif;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+
+.meters {
+  display: grid;
+  gap: 0.7rem;
+  margin-block: 1.3rem 1.8rem;
+}
+
+.meterRow {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(3.5rem, 1fr) 3.2rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.meterRow meter {
+  width: 100%;
+  height: 0.85rem;
+  accent-color: #79523a;
+}
+
+.meterRow meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 0;
+  background: #e8dbcd;
+}
+
+.meterRow meter::-webkit-meter-optimum-value {
+  background: #79523a;
+}
+
+.score {
+  text-align: end;
+}
+
+.recommendations {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin-block-end: 1rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.15rem;
+  border: 1px solid #d6c8b8;
+  background: #fdf9f2;
+}
+
+.card h3 {
+  font-size: 1.14rem;
+  font-weight: 650;
+}
+
+.card a {
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.meta {
+  color: #625245;
+  font-size: 0.9rem;
+}
