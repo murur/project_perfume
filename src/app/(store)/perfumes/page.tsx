@@ -20,11 +20,18 @@ export default async function PerfumesPage({
   const products = await listProducts({ q, family, sort })
 
   return (
-    <section className="container page-section">
-      <header className="page-heading">
-        <p className="eyebrow">The collection</p>
-        <h1 className="page-title">향수 컬렉션</h1>
-        <p>향 계열과 노트를 따라 마음에 남는 향을 찾아보세요.</p>
+    <section className="container page-section catalog-page">
+      <header className="page-heading catalog-heading">
+        <div>
+          <p className="eyebrow">The collection</p>
+          <h1 className="page-title">향수 컬렉션</h1>
+        </div>
+        <div>
+          <p>좋아하는 향 계열과 노트를 기준으로 컬렉션을 둘러보세요.</p>
+          <Link className="text-link" href="/categories">
+            카테고리 보기 <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
       </header>
       <form action="/perfumes" className="catalog-filters" role="search">
         <label className="field">
@@ -71,7 +78,7 @@ export default async function PerfumesPage({
         )}
       </div>
       {products.length ? (
-        <div className="product-grid">
+        <div className="product-grid catalog-grid">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

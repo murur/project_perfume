@@ -24,7 +24,12 @@ export function ProductCard({ product }: { product: Product }) {
             {product.volume_ml} mL
           </p>
           <h3>{product.name}</h3>
-          <p className="product-card-price">{formatPrice(product.price_krw)}</p>
+          <div className="product-card-bottom">
+            <span className="product-card-price">
+              {formatPrice(product.price_krw)}
+            </span>
+            <span aria-hidden="true">↗</span>
+          </div>
         </div>
       </Link>
     </article>

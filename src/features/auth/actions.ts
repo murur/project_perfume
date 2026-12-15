@@ -5,7 +5,11 @@ import { redirect } from 'next/navigation'
 import { getSql } from '@/lib/db'
 import { hashPassword, verifyPassword } from './password'
 import { createSession, revokeSession, setSessionCookie } from './session'
-import { readCredentials, type AuthFormState } from './validation'
+import {
+  authDestination,
+  readCredentials,
+  type AuthFormState,
+} from './validation'
 
 const invalidCredentials = '이메일 또는 비밀번호를 확인해 주세요.'
 const serviceError = '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'
@@ -57,7 +61,7 @@ export async function signIn(
     return { message: serviceError }
   }
 
-  redirect('/account')
+  redirect(authDestination(form.get('next')))
 }
 
 export async function signUp(
@@ -89,7 +93,7 @@ export async function signUp(
     return { message: serviceError }
   }
 
-  redirect('/account')
+  redirect(authDestination(form.get('next')))
 }
 
 export async function signOut() {

@@ -12,17 +12,20 @@ export default async function HomePage() {
       <section className="container home-hero" aria-labelledby="home-title">
         <div className="hero-copy">
           <p className="eyebrow">니치 향수 편집숍</p>
-          <h1 id="home-title">나에게 남는 향</h1>
+          <h1 id="home-title">
+            기억에 남는
+            <br /> 향을 찾다
+          </h1>
           <p className="hero-description">
-            첫 향에서 잔향까지. 다섯 가지 향 계열을 따라 평소에 좋아하는 향을
-            발견하세요.
+            첫 향은 짧고, 잔향은 오래 남습니다. 다섯 가지 향 계열에서 나에게
+            어울리는 향을 골라보세요.
           </p>
           <div className="hero-actions">
             <Link href="/perfumes" className="button">
-              향수 둘러보기 <span aria-hidden="true">↗</span>
+              향수 컬렉션 <span aria-hidden="true">↗</span>
             </Link>
-            <Link href="/quiz" className="text-link">
-              내 향 취향 찾기 <span aria-hidden="true">→</span>
+            <Link href="/about" className="text-link">
+              브랜드 소개 <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -30,33 +33,12 @@ export default async function HomePage() {
           <Image
             src="/images/sillage-amber.webp"
             fill
-            alt="따뜻한 빛이 비치는 SILLAGE 앰버 향수 보틀"
-            sizes="(max-width: 760px) 100vw, 55vw"
-            priority
+            alt="어두운 배경에서 빛을 받는 SILLAGE 앰버 향수"
+            sizes="(max-width: 760px) 100vw, 60vw"
+            preload
           />
         </div>
       </section>
-      {featured.length > 0 && (
-        <section
-          className="container featured-section"
-          aria-labelledby="featured-title"
-        >
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">The collection</p>
-              <h2 id="featured-title">먼저 만나볼 향</h2>
-            </div>
-            <Link href="/perfumes" className="text-link">
-              컬렉션 전체 보기 <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-          <div className="product-grid">
-            {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      )}
       <section
         className="container family-section"
         aria-labelledby="families-title"
@@ -66,6 +48,9 @@ export default async function HomePage() {
             <p className="eyebrow">Scent families</p>
             <h2 id="families-title">향 계열로 둘러보기</h2>
           </div>
+          <Link href="/categories" className="text-link">
+            카테고리 자세히 보기 <span aria-hidden="true">↗</span>
+          </Link>
         </div>
         <div className="family-links">
           {families.map((family) => (
@@ -79,16 +64,45 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
-      <section className="container quiz-callout">
-        <div>
+      {featured.length > 0 && (
+        <section
+          className="container featured-section"
+          aria-labelledby="featured-title"
+        >
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">The collection</p>
+              <h2 id="featured-title">먼저 만나볼 향</h2>
+            </div>
+            <Link href="/perfumes" className="text-link">
+              컬렉션 전체 보기 <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <div className="product-grid">
+            {featured.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+      <div className="container home-discovery">
+        <section>
           <p className="eyebrow">Scent discovery</p>
-          <h2>내 취향에 맞는 향수는?</h2>
-          <p>다섯 가지 질문에 답하고 취향에 맞는 향수 세 가지를 만나보세요.</p>
-        </div>
-        <Link href="/quiz" className="button button-outline">
-          취향 테스트 시작 <span aria-hidden="true">→</span>
-        </Link>
-      </section>
+          <h2>나의 향 취향</h2>
+          <p>질문 다섯 개에 답하고, 내 취향에 맞는 향수를 찾아보세요.</p>
+          <Link href="/quiz" className="button button-outline">
+            취향 테스트 시작 <span aria-hidden="true">↗</span>
+          </Link>
+        </section>
+        <section>
+          <p className="eyebrow">Scent reviews</p>
+          <h2>향을 써본 이야기</h2>
+          <p>다른 사람의 후기를 읽거나 직접 맡아본 향을 기록하세요.</p>
+          <Link href="/reviews" className="button button-outline">
+            향수 후기 보기 <span aria-hidden="true">↗</span>
+          </Link>
+        </section>
+      </div>
     </div>
   )
 }

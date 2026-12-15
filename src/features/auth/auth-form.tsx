@@ -6,7 +6,13 @@ import type { AuthFormState } from './validation'
 
 const initialState: AuthFormState = {}
 
-export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
+export function AuthForm({
+  mode,
+  destination,
+}: {
+  mode: 'login' | 'signup'
+  destination: string
+}) {
   const signingUp = mode === 'signup'
   const [state, formAction, pending] = useActionState(
     signingUp ? signUp : signIn,
@@ -17,11 +23,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <form action={formAction} className="grid gap-5" aria-busy={pending}>
+      <input name="next" type="hidden" value={destination} />
       {signingUp && (
-        <label className="grid gap-2 text-sm font-medium">
+        <label className="field">
           이름
           <input
-            className="field"
             name="name"
             autoComplete="name"
             required
@@ -38,10 +44,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
           )}
         </label>
       )}
-      <label className="grid gap-2 text-sm font-medium">
+      <label className="field">
         이메일
         <input
-          className="field"
           name="email"
           type="email"
           autoComplete="username"
@@ -58,10 +63,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
           </span>
         )}
       </label>
-      <label className="grid gap-2 text-sm font-medium">
+      <label className="field">
         비밀번호
         <input
-          className="field"
           name="password"
           type="password"
           autoComplete={signingUp ? 'new-password' : 'current-password'}

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getCurrentUser } from '@/features/auth/session'
+import { SiteNavigation } from './site-navigation'
 
 export async function Header() {
   const user = await getCurrentUser()
@@ -10,10 +11,7 @@ export async function Header() {
         <Link href="/" className="wordmark" aria-label="SILLAGE 홈">
           SILLAGE
         </Link>
-        <nav aria-label="주 메뉴" className="site-nav">
-          <Link href="/perfumes">향수 컬렉션</Link>
-          <Link href="/quiz">취향 테스트</Link>
-        </nav>
+        <SiteNavigation />
         <nav aria-label="내 쇼핑 메뉴" className="account-nav">
           {user?.role === 'admin' && <Link href="/admin">관리자</Link>}
           <Link href="/cart">장바구니</Link>

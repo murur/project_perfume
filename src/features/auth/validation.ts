@@ -42,3 +42,14 @@ export function readCredentials(form: FormData, signingUp: boolean) {
 
   return { email, password, name, errors }
 }
+
+export function authDestination(value: unknown) {
+  if (
+    typeof value === 'string' &&
+    value.length <= 160 &&
+    /^\/reviews(?:\?product=[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(value)
+  ) {
+    return value
+  }
+  return '/account'
+}

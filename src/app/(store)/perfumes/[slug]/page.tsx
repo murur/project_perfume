@@ -4,6 +4,8 @@ import { addToCart } from '@/features/cart/actions'
 import { ProductPhoto } from '@/features/catalog/components/product-photo'
 import { getProduct } from '@/features/catalog/queries'
 import { formatPrice } from '@/features/catalog/types'
+import { getProductReviews } from '@/features/reviews/queries'
+import { ReviewList } from '@/features/reviews/review-list'
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
 import { cache } from 'react'
@@ -38,6 +40,7 @@ export default async function ProductPage({
   const { slug } = await params
   const product = await readProduct(slug)
   if (!product) notFound()
+  const { reviews, total, average } = await getProductReviews(product.id)
   const source = validSource(product.source_url)
   const notes = [
     { label: '탑', values: product.top_notes },
@@ -129,6 +132,40 @@ export default async function ProductPage({
           )}
         </div>
       </div>
+      <section className="product-reviews" aria-labelledby="product-reviews">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Scent reviews</p>
+            <h2 id="product-reviews">향수 후기</h2>
+            {average !== null && (
+              <p className="product-review-score">
+                <strong>{average.toFixed(1)} / 5</strong> · {total}개의 후기
+              </p>
+            )}
+          </div>
+          <Link
+            className="button button-outline"
+            href={`/reviews?product=${product.slug}#write-review`}
+          >
+            이 향수 후기 남기기 <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+        {reviews.length > 0 ? (
+          <ReviewList reviews={reviews} />
+        ) : (
+          <p className="product-review-score">
+            이 향수의 첫 후기를 남겨보세요.
+          </p>
+        )}
+        {total > reviews.length && (
+          <Link
+            className="text-link mt-5"
+            href={`/reviews?product=${product.slug}`}
+          >
+            전체 후기 보기 <span aria-hidden="true">↗</span>
+          </Link>
+        )}
+      </section>
     </div>
   )
 }
