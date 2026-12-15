@@ -1,9 +1,5 @@
 .shell {
-  --quiz-ink: #1c1b18;
-  --quiz-paper: #f8f6f1;
-  --quiz-accent: #8a583a;
-  --quiz-rule: #c7bdaf;
-  color: var(--quiz-ink);
+  color: var(--ink);
   padding-block: clamp(2.25rem, 6vw, 5.5rem) clamp(4rem, 8vw, 7rem);
 }
 
@@ -12,7 +8,7 @@
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.5rem, 6vw, 6rem);
-  border-bottom: 1px solid var(--quiz-ink);
+  border-bottom: 1px solid var(--line);
   padding-bottom: clamp(1.5rem, 4vw, 3.25rem);
 }
 
@@ -45,7 +41,8 @@
   width: 100%;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: #e8dbcc;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
 }
 
 .introImage img {
@@ -64,13 +61,13 @@
   align-items: baseline;
   gap: 0.6rem 1.25rem;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--quiz-ink);
+  border-bottom: 1px solid var(--line);
   padding-block-end: 0.8rem;
 }
 
 .sectionTitle,
 .subheading {
-  color: var(--quiz-ink);
+  color: var(--ink);
   font-family: var(--serif);
   font-weight: 450;
   font-size: clamp(1.45rem, 3vw, 2.4rem);
@@ -92,7 +89,7 @@
 
 .question {
   min-width: 0;
-  border-bottom: 1px solid var(--quiz-rule);
+  border-bottom: 1px solid var(--line);
   padding: 0 0 clamp(1.2rem, 3vw, 1.7rem);
   margin: clamp(1.2rem, 3vw, 1.7rem) 0 0;
 }
@@ -104,7 +101,7 @@
   gap: 0.75rem;
   margin-block-end: 0.8rem;
   padding: 0;
-  color: var(--quiz-ink);
+  color: var(--ink);
   font-weight: 650;
   font-size: clamp(0.98rem, 2vw, 1.15rem);
   line-height: 1.45;
@@ -114,7 +111,7 @@
 
 .questionNumber {
   flex: none;
-  color: var(--quiz-accent);
+  color: var(--accent);
   font-size: 0.77rem;
   font-weight: 600;
   letter-spacing: 0.07em;
@@ -133,9 +130,10 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.56rem 0.78rem;
-  border: 1px solid var(--quiz-rule);
-  background: var(--quiz-paper);
-  color: var(--quiz-ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
   font-size: 0.88rem;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -143,19 +141,18 @@
 
 .answer input {
   flex: none;
-  accent-color: var(--quiz-accent);
+  accent-color: var(--accent);
   width: 1rem;
   height: 1rem;
 }
 
 .answer:hover {
-  border-color: var(--quiz-accent);
+  border-color: var(--accent);
 }
 
 .answer:has(input:checked) {
-  border-color: var(--quiz-accent);
-  background: #efe3d6;
-  box-shadow: inset 0 0 0 1px var(--quiz-accent);
+  border-color: var(--accent);
+  background: var(--panel);
   font-weight: 600;
 }
 
@@ -181,12 +178,15 @@
   grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
   align-items: center;
   gap: clamp(1.35rem, 4vw, 4rem);
-  border-bottom: 1px solid var(--quiz-rule);
-  padding-block: clamp(1.3rem, 5vw, 3rem);
+  margin-block-start: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: clamp(1.2rem, 3vw, 2.1rem);
 }
 
 .familyTitle {
-  color: var(--quiz-ink);
+  color: var(--ink);
   font-family: var(--serif);
   font-size: clamp(2rem, 4vw, 3.65rem);
   line-height: 1.15;
@@ -204,29 +204,31 @@
   grid-template-columns: 4.25rem minmax(1.5rem, 1fr) 2.6rem;
   align-items: center;
   gap: 0.6rem;
-  color: var(--quiz-ink);
+  color: var(--ink);
   font-size: 0.88rem;
 }
 
 .meterRow meter {
   width: 100%;
   height: 0.55rem;
-  accent-color: var(--quiz-accent);
-  background: #e7ddd0;
+  accent-color: var(--accent);
+  background: var(--panel);
 }
 
 .meterRow meter::-webkit-meter-bar {
   border: 0;
-  border-radius: 0;
-  background: #e7ddd0;
+  border-radius: 2px;
+  background: var(--panel);
 }
 
 .meterRow meter::-webkit-meter-optimum-value {
-  background: var(--quiz-accent);
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .meterRow meter::-moz-meter-bar {
-  background: var(--quiz-accent);
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 .score {
@@ -251,15 +253,18 @@
 
 .card {
   min-width: 0;
-  border: 1px solid var(--quiz-rule);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
 .cardLink {
   display: grid;
   height: 100%;
   align-content: start;
-  background: var(--quiz-paper);
-  color: var(--quiz-ink);
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .cardLink:hover h4 {

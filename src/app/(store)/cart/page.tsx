@@ -49,7 +49,7 @@ export default async function CartPage({ searchParams }: Props) {
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <ul
-            className="form-panel divide-y divide-[#d8cdbc]"
+            className="form-panel divide-y divide-[var(--line)]"
             aria-label="담긴 향수"
           >
             {lines.map((line) => (
@@ -59,7 +59,7 @@ export default async function CartPage({ searchParams }: Props) {
               >
                 <div className="flex flex-wrap justify-between gap-x-5 gap-y-2">
                   <div>
-                    <p className="text-sm">{line.brand}</p>
+                    <p className="text-sm text-[var(--muted)]">{line.brand}</p>
                     {line.isActive ? (
                       <Link
                         className="font-medium underline-offset-4 hover:underline"
@@ -70,7 +70,7 @@ export default async function CartPage({ searchParams }: Props) {
                     ) : (
                       <p className="font-medium">{line.name}</p>
                     )}
-                    <p className="mt-1 text-sm">
+                    <p className="mt-1 text-sm text-[var(--muted)]">
                       {line.volumeMl} ml · {formatKrw(line.unitPriceKrw)}
                     </p>
                   </div>
@@ -80,7 +80,7 @@ export default async function CartPage({ searchParams }: Props) {
                 </div>
 
                 {!canOrderLine(line) && (
-                  <p className="text-sm font-medium text-[#86402e]">
+                  <p className="text-sm font-medium text-[var(--accent)]">
                     {line.isActive
                       ? `현재 재고 ${line.stock}개 · 수량 ${line.quantity}개`
                       : '판매 종료'}
@@ -97,10 +97,9 @@ export default async function CartPage({ searchParams }: Props) {
                         name="productId"
                         value={line.productId}
                       />
-                      <label className="grid gap-1 text-sm">
+                      <label className="field w-24">
                         수량<span className="sr-only"> · {line.name}</span>
                         <input
-                          className="field w-20"
                           type="number"
                           name="quantity"
                           defaultValue={line.quantity}
@@ -134,7 +133,7 @@ export default async function CartPage({ searchParams }: Props) {
           </ul>
 
           <aside className="form-panel grid gap-4" aria-label="예상 결제 금액">
-            <div className="flex flex-wrap justify-between gap-2">
+            <div className="flex flex-wrap justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--panel)] p-3">
               <h2 className="font-medium">상품 합계</h2>
               <p className="font-semibold tabular-nums">{formatKrw(total)}</p>
             </div>

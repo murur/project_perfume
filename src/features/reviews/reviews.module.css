@@ -3,7 +3,7 @@
   align-items: end;
   gap: 12px;
   padding-block: 18px;
-  border-block: 1px solid var(--ink);
+  border-block: 1px solid var(--line);
 }
 
 .filter > label {
@@ -25,8 +25,10 @@
 .compose {
   min-width: 0;
   padding: clamp(18px, 4vw, 30px);
-  border: 1px solid var(--ink);
-  scroll-margin-top: 100px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  scroll-margin-block-start: 0.5rem;
 }
 
 .compose h2,
@@ -67,7 +69,7 @@
 
 .feed {
   min-width: 0;
-  scroll-margin-top: 100px;
+  scroll-margin-block-start: 0.5rem;
 }
 
 .feed > p[role='status'] {
@@ -78,7 +80,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .review {
@@ -121,7 +123,7 @@
 }
 
 .stars {
-  color: var(--ink);
+  color: var(--accent);
   font-size: 0.92rem;
   letter-spacing: 0.08em;
   white-space: nowrap;

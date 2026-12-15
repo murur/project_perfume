@@ -26,7 +26,7 @@ export default async function OrdersPage() {
         </div>
       ) : (
         <ul
-          className="form-panel max-w-3xl divide-y divide-[#d8cdbc]"
+          className="form-panel max-w-3xl divide-y divide-[var(--line)]"
           aria-label="내 주문"
         >
           {orders.map((order) => (
@@ -35,7 +35,7 @@ export default async function OrdersPage() {
               className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2 py-4 first:pt-0 last:pb-0"
             >
               <div className="min-w-0">
-                <p className="text-sm">
+                <p className="text-sm text-[var(--muted)]">
                   <time dateTime={order.createdAt.toISOString()}>
                     {formatOrderDate(order.createdAt)}
                   </time>

@@ -1,15 +1,11 @@
 .page {
-  --editorial-ink: #1c1b18;
-  --editorial-muted: #5e554d;
-  --editorial-accent: #8a583a;
-  --editorial-wash: #efebe3;
-  color: var(--editorial-ink);
+  color: var(--ink);
   padding-block: clamp(2.75rem, 6vw, 6.1rem) clamp(4rem, 8vw, 8rem);
 }
 
 .kicker {
   margin-block-end: 0.9rem;
-  color: var(--editorial-accent);
+  color: var(--accent);
   font-size: 0.75rem;
   font-weight: 680;
   letter-spacing: 0.14em;
@@ -35,7 +31,7 @@
 
 .lede {
   max-width: 29rem;
-  color: var(--editorial-muted);
+  color: var(--muted);
   font-size: clamp(0.92rem, 1.3vw, 1.07rem);
   line-height: 1.85;
 }
@@ -56,12 +52,12 @@
   font-size: 0.89rem;
   font-weight: 650;
   text-decoration: underline;
-  text-decoration-color: var(--editorial-accent);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.3em;
 }
 
 .textLink:hover {
-  color: var(--editorial-accent);
+  color: var(--accent);
 }
 
 .aboutHero {
@@ -73,7 +69,7 @@
 
 .aboutCopy {
   padding-block: clamp(1.15rem, 3vw, 2.75rem);
-  border-top: 1px solid var(--editorial-ink);
+  border-top: 1px solid var(--line);
 }
 
 .aboutCopy .title span {
@@ -88,7 +84,9 @@
   position: relative;
   aspect-ratio: 1.17;
   min-width: 0;
-  background: #65452c;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
 }
 
 .aboutImage img {
@@ -102,7 +100,7 @@
   gap: clamp(1.4rem, 6vw, 6rem);
   margin-block-start: clamp(3.5rem, 8vw, 8rem);
   padding-block-start: clamp(1.55rem, 3.7vw, 3rem);
-  border-top: 1px solid var(--editorial-ink);
+  border-top: 1px solid var(--line);
 }
 
 .aboutNotes .lede,
@@ -112,15 +110,20 @@
 
 .notes {
   margin: 0;
-  border-top: 1px solid #a79c90;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .notes > div {
   display: grid;
   grid-template-columns: minmax(5rem, 1fr) 2.5fr;
   gap: 0.65rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid #a79c90;
+  padding: 1rem clamp(0.85rem, 2vw, 1.25rem);
+}
+
+.notes > div + div {
+  border-top: 1px solid var(--line);
 }
 
 .notes dt {
@@ -129,7 +132,7 @@
 
 .notes dd {
   margin: 0;
-  color: var(--editorial-muted);
+  color: var(--muted);
 }
 
 .categoryHeader {
@@ -139,7 +142,7 @@
   gap: 1.15rem 2rem;
   margin-block-end: clamp(1.45rem, 4vw, 3.3rem);
   padding-block-end: clamp(1.35rem, 3vw, 2.25rem);
-  border-bottom: 1px solid var(--editorial-ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .categoryHeader .lede {
@@ -163,8 +166,13 @@
   height: 100%;
   display: grid;
   grid-template-rows: auto 1fr;
-  border: 1px solid #aaa197;
-  transition: border-color 160ms ease;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .familyMedia {
@@ -178,7 +186,7 @@
   align-items: flex-start;
   gap: 0.35rem;
   padding: clamp(0.75rem, 1.8vw, 1.2rem);
-  border-top: 1px solid #aaa197;
+  border-top: 1px solid var(--line);
 }
 
 .familyCopy h2 {
@@ -189,14 +197,14 @@
 }
 
 .familyCopy p {
-  color: var(--editorial-muted);
+  color: var(--muted);
   font-size: 0.92rem;
 }
 
 .familyCopy .ingredients {
   margin-block-start: auto;
   padding-block-start: 0.4rem;
-  color: var(--editorial-accent);
+  color: var(--accent);
   font-size: 0.77rem;
   word-break: normal;
 }
@@ -205,15 +213,12 @@
   position: absolute;
   inset-block-start: clamp(0.7rem, 1.8vw, 1.18rem);
   inset-inline-end: clamp(0.75rem, 1.8vw, 1.2rem);
-  color: var(--editorial-accent);
+  color: var(--accent);
 }
 
 .familyLink:hover {
-  border-color: var(--editorial-ink);
-}
-
-.familyLink:hover .familyCopy {
-  background: var(--editorial-wash);
+  border-color: var(--accent);
+  background: var(--panel);
 }
 
 .categoryQuiz {
@@ -224,8 +229,9 @@
   gap: 1rem 2rem;
   margin-block-start: clamp(3.5rem, 7vw, 6rem);
   padding: clamp(1.45rem, 4vw, 2.9rem);
-  border-block: 1px solid var(--editorial-ink);
-  background: var(--editorial-wash);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
 }
 
 @media (max-width: 1000px) {

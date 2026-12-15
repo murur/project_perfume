@@ -7,7 +7,7 @@
   flex-wrap: wrap;
   gap: 0.6rem 1.4rem;
   padding-block: 1.1rem;
-  border-bottom: 1px solid #d6c8b8;
+  border-bottom: 1px solid var(--line);
 }
 
 .nav a {
@@ -35,8 +35,9 @@
 .order,
 .product {
   padding: clamp(1.2rem, 3vw, 2rem);
-  border: 1px solid #d6c8b8;
-  background: #fdf9f2;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .panel {
@@ -76,14 +77,15 @@
   width: 100%;
   min-width: 0;
   padding: 0.65rem 0.75rem;
-  border: 1px solid #ad9986;
-  background: #fffdf8;
-  color: #27211d;
+  border: 1px solid color-mix(in srgb, var(--muted) 55%, var(--line));
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
   font-weight: 400;
 }
 
 .label :is(input, textarea)[readonly] {
-  background: #efe7da;
+  background: var(--panel);
 }
 
 .actions {
@@ -114,15 +116,16 @@
 }
 
 .meta {
-  color: #625245;
+  color: var(--muted);
   font-size: 0.9rem;
 }
 
 .pill {
   display: inline-block;
   padding: 0.2rem 0.5rem;
-  background: #eee3d6;
-  color: #4b3729;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--ink);
   font-size: 0.83rem;
 }
 
@@ -139,7 +142,7 @@
   gap: 0.35rem;
   margin-block: 1rem;
   padding-block: 0.8rem;
-  border-block: 1px solid #e2d7cb;
+  border-block: 1px solid var(--line);
 }
 
 .orderLines li {

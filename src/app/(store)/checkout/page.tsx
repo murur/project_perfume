@@ -31,7 +31,10 @@ export default async function CheckoutPage() {
       <div className="form-panel grid max-w-3xl gap-5">
         {!!lines.length && (
           <>
-            <ul className="divide-y divide-[#d8cdbc]" aria-label="주문 상품">
+            <ul
+              className="divide-y divide-[var(--line)]"
+              aria-label="주문 상품"
+            >
               {lines.map((line) => (
                 <li
                   key={line.productId}
@@ -39,7 +42,7 @@ export default async function CheckoutPage() {
                 >
                   <div>
                     <p className="font-medium">{line.name}</p>
-                    <p className="text-sm">
+                    <p className="text-sm text-[var(--muted)]">
                       {line.volumeMl} ml · {formatKrw(line.unitPriceKrw)} ×{' '}
                       {line.quantity}개
                     </p>
@@ -50,7 +53,7 @@ export default async function CheckoutPage() {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap justify-between gap-2 border-t border-[#d8cdbc] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--panel)] p-3">
               <p className="font-medium">모의 결제 금액</p>
               <p className="text-lg font-semibold tabular-nums">
                 {formatKrw(total)}

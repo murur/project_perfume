@@ -23,11 +23,11 @@ export default async function AccountPage() {
           </h2>
           <dl className="grid gap-4 text-sm">
             <div className="grid grid-cols-[4rem_1fr] gap-4">
-              <dt className="text-[#62544c]">이름</dt>
+              <dt className="text-[var(--muted)]">이름</dt>
               <dd className="wrap-anywhere">{user.name}</dd>
             </div>
             <div className="grid grid-cols-[4rem_1fr] gap-4">
-              <dt className="text-[#62544c]">이메일</dt>
+              <dt className="text-[var(--muted)]">이메일</dt>
               <dd className="wrap-anywhere">{user.email}</dd>
             </div>
           </dl>
