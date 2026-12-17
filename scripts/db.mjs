@@ -1,21 +1,20 @@
 import { readdir, readFile } from 'node:fs/promises'
 import postgres from 'postgres'
+import { supabaseDatabaseUrl } from '../src/lib/database-url.mjs'
 
 const command = process.argv[2]
-const url = process.env.DATABASE_MIGRATION_URL || process.env.DATABASE_URL
+const url = supabaseDatabaseUrl(process.env.DATABASE_URL)
 if (!url || !['setup', 'admin'].includes(command)) {
   console.error(
-    '사용법은 DATABASE_URL 설정 후 npm run db:setup 또는 npm run db:admin -- 이메일입니다.',
+    '공유 Supabase Session pooler의 DATABASE_URL을 설정한 뒤 명령을 다시 실행하세요.',
   )
   process.exitCode = 1
 } else {
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(
-    new URL(url).hostname,
-  )
   const sql = postgres(url, {
     max: 1,
     prepare: false,
-    ssl: local ? false : 'require',
+    ssl: 'require',
+    connect_timeout: 8,
   })
   try {
     if (command === 'setup') {
@@ -52,9 +51,10 @@ if (!url || !['setup', 'admin'].includes(command)) {
       const email = process.argv[3]?.trim().toLowerCase()
       if (!email) throw new Error('가입한 계정의 이메일을 지정하세요.')
       const [user] = await sql`
-        update sillage.users set role = 'admin' where email = ${email} returning id
+        update sillage.users set role = 'admin'
+        where email = ${email} and status = 'active' returning id
       `
-      if (!user) throw new Error('해당 이메일로 가입한 계정이 없습니다.')
+      if (!user) throw new Error('해당 이메일로 로그인 가능한 계정이 없습니다.')
       console.log('관리자 권한을 적용했습니다.')
     }
   } catch (error) {

@@ -162,3 +162,38 @@
     align-items: start;
   }
 }
+
+.filters {
+  margin-block-end: 1.2rem;
+  align-items: end;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-start: 1.2rem;
+}
+
+.details {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 0.7rem;
+}
+
+.details dt {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

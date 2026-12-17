@@ -8,7 +8,7 @@ import {
 import { listOwnedOrders } from '@/features/orders/queries'
 
 export default async function OrdersPage() {
-  const user = await requireUser()
+  const user = await requireUser('/account/orders')
   const orders = await listOwnedOrders(user.id)
 
   return (

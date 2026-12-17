@@ -6,11 +6,15 @@ import { notFound, redirect } from 'next/navigation'
 import type { TransactionSql } from 'postgres'
 import { cache } from 'react'
 import { getSql, hasDatabase } from '@/lib/db'
+import { loginDestination } from './validation'
 
 export type CurrentUser = {
   id: string
   email: string
+  username: string
   name: string
+  phone: string
+  address: string
   role: 'customer' | 'admin'
 }
 
@@ -60,6 +64,10 @@ export async function revokeSession() {
     await getSql()`delete from sillage.sessions where token_hash = ${hashToken(token)}`
   }
 
+  await clearSessionCookie()
+}
+
+export async function clearSessionCookie() {
   const cookieStore = await cookies()
   cookieStore.set(cookieName, '', { ...cookieOptions, maxAge: 0 })
 }
@@ -69,22 +77,22 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!token || !hasDatabase()) return null
 
   const [user] = await getSql()<CurrentUser[]>`
-    select u.id, u.email, u.name, u.role
+    select u.id, u.email, u.username, u.name, u.phone, u.address, u.role
     from sillage.sessions as s
     join sillage.users as u on u.id = s.user_id
-    where s.token_hash = ${hashToken(token)} and s.expires_at > now()
+    where s.token_hash = ${hashToken(token)} and s.expires_at > now() and u.status = 'active'
   `
   return user ?? null
 })
 
-export async function requireUser(): Promise<CurrentUser> {
+export async function requireUser(next?: string): Promise<CurrentUser> {
   const user = await getCurrentUser()
-  if (!user) redirect('/login')
+  if (!user) redirect(loginDestination(next))
   return user
 }
 
-export async function requireAdmin(): Promise<CurrentUser> {
-  const user = await requireUser()
+export async function requireAdmin(next = '/admin'): Promise<CurrentUser> {
+  const user = await requireUser(next)
   if (user.role !== 'admin') notFound()
   return user
 }

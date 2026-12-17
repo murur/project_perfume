@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ProductPhoto } from '@/features/catalog/components/product-photo'
-import { families } from '@/features/catalog/types'
+import type { families } from '@/features/catalog/types'
+import { listCatalogFamilies } from '@/features/catalog/queries'
 import styles from '@/features/editorial/editorial.module.css'
 
 export const metadata: Metadata = {
@@ -18,7 +19,8 @@ const familyNotes: Record<(typeof families)[number]['slug'], string> = {
   fresh: '세이지 · 그린 티 · 머스크',
 }
 
-export default function CategoriesPage() {
+export default async function CategoriesPage() {
+  const families = await listCatalogFamilies()
   return (
     <div className={`container ${styles.page}`}>
       <header className={styles.categoryHeader}>

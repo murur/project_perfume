@@ -10,6 +10,13 @@
   --line: #ded2c6;
   --accent: #865940;
   --accent-hover: #634330;
+  --on-accent: #fffaf3;
+  --control-border: #ad9787;
+  --danger: #862e29;
+  --notice: #f3e6da;
+  --notice-ink: #604431;
+  --selection: #ecd4c0;
+  --hero: linear-gradient(125deg, #f5e9da 0%, #f0e3d5 66%, #eddfd2 100%);
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
@@ -21,6 +28,25 @@
   background: var(--paper);
   color: var(--ink);
   scroll-padding-top: var(--header-scroll-offset);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #201915;
+  --surface: #2b211c;
+  --panel: #342721;
+  --ink: #f5ece3;
+  --muted: #d1bbab;
+  --line: #554235;
+  --accent: #e0ac8c;
+  --accent-hover: #f2c8aa;
+  --on-accent: #2b1b13;
+  --control-border: #816751;
+  --danger: #ffb7ae;
+  --notice: #3a2a21;
+  --notice-ink: #f5dcca;
+  --selection: #62432e;
+  --hero: linear-gradient(125deg, #382820 0%, #30231d 66%, #2b211c 100%);
 }
 
 body {
@@ -54,7 +80,7 @@ button:disabled {
 }
 ::selection {
   color: var(--ink);
-  background: #ecd4c0;
+  background: var(--selection);
 }
 
 .container {
@@ -123,7 +149,7 @@ button:disabled {
   justify-content: center;
   gap: 12px;
   background: var(--accent);
-  color: #fffaf3;
+  color: var(--on-accent);
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
   padding: 10px 20px;
@@ -139,12 +165,12 @@ button:disabled {
 .button:hover:not(:disabled),
 .button-outline:hover:not(:disabled) {
   background: var(--accent-hover);
-  color: #fffaf3;
+  color: var(--on-accent);
 }
 .button-outline {
   background: var(--surface);
   color: var(--ink);
-  border-color: #bfa895;
+  border-color: var(--control-border);
 }
 .button-row {
   display: flex;
@@ -166,7 +192,7 @@ button:disabled {
   min-width: 0;
   min-height: 44px;
   padding: 9px 12px;
-  border: 1px solid #ad9787;
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: var(--ink);
   border-radius: var(--radius-sm);
@@ -175,7 +201,7 @@ button:disabled {
 }
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #766a5f;
+  color: var(--muted);
 }
 .field input[type='checkbox'],
 .field input[type='radio'] {
@@ -191,8 +217,29 @@ button:disabled {
   padding: 11px 14px;
   border-left: 3px solid #b98363;
   border-radius: var(--radius-sm);
-  background: #f3e6da;
-  color: #604431;
+  background: var(--notice);
+  color: var(--notice-ink);
+}
+.toast {
+  position: fixed;
+  z-index: 40;
+  top: var(--header-scroll-offset);
+  right: max(18px, calc((100vw - 1280px) / 2));
+  max-width: calc(100vw - 36px);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 18%);
+  pointer-events: none;
+  animation: toast-dismiss 0.2s ease-out 4s forwards;
+}
+@keyframes toast-dismiss {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-timing-function: step-end;
+  }
 }
 .empty-state {
   border: 1px solid var(--line);
@@ -224,7 +271,7 @@ button:disabled {
 }
 @supports (backdrop-filter: blur(12px)) {
   .site-header {
-    background: rgb(250 247 242 / 94%);
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
     backdrop-filter: blur(12px);
   }
 }
@@ -259,6 +306,19 @@ button:disabled {
   justify-content: flex-end;
   gap: 16px;
   font-size: 0.82rem;
+}
+.theme-toggle {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.theme-toggle:hover {
+  background: var(--panel);
 }
 .account-nav a:hover,
 .site-footer nav a:hover {
@@ -317,7 +377,7 @@ button:disabled {
   flex-direction: column;
   justify-content: center;
   padding: clamp(35px, 5.3vw, 80px);
-  background: linear-gradient(125deg, #f5e9da 0%, #f0e3d5 66%, #eddfd2 100%);
+  background: var(--hero);
   color: var(--ink);
 }
 .hero-copy h1 {
@@ -535,7 +595,7 @@ button:disabled {
   position: absolute;
   top: 12px;
   left: 12px;
-  background: #fffbf3;
+  background: var(--surface);
   color: var(--ink);
   font-size: 0.77rem;
   font-weight: 700;

@@ -10,6 +10,7 @@ import {
   readFormText,
   type ProductFormState,
 } from './product-form-data'
+import { cancelOrder } from '@/features/orders/cancel'
 import { isUuid } from '@/features/orders/types'
 import { nextOrderStatus } from './status'
 
@@ -54,7 +55,7 @@ export async function saveProduct(
           base_notes = ${product.baseNotes}, seasons = ${product.seasons},
           longevity = ${product.longevity}, image_url = ${product.imageUrl},
           source_url = ${product.sourceUrl}
-        where id = ${productId}
+        where id = ${productId} and deleted_at is null
         returning id, slug
       `
       saved = row
@@ -94,7 +95,7 @@ export async function updateStock(productId: string, formData: FormData) {
   const [product] = await sql<{ slug: string }[]>`
     update sillage.products
     set stock = ${desired}
-    where id = ${productId} and stock = ${expected}
+    where id = ${productId} and deleted_at is null and stock = ${expected}
     returning slug
   `
   if (product) refreshProduct(productId, product.slug)
@@ -114,7 +115,7 @@ export async function updateVisibility(productId: string, formData: FormData) {
   const [product] = await sql<{ slug: string }[]>`
     update sillage.products
     set is_active = ${!wasVisible}
-    where id = ${productId} and is_active = ${wasVisible}
+    where id = ${productId} and deleted_at is null and is_active = ${wasVisible}
     returning slug
   `
   if (product) refreshProduct(productId, product.slug)
@@ -123,39 +124,77 @@ export async function updateVisibility(productId: string, formData: FormData) {
   )
 }
 
+export async function deleteProduct(productId: string): Promise<never> {
+  await requireAdmin()
+  if (!isUuid(productId)) notFound()
+
+  // 주문 품목과 연결된 상품 ID를 보존하고 카탈로그에서는 숨깁니다.
+  const [product] = await getSql()<{ slug: string }[]>`
+    update sillage.products set deleted_at = now(), is_active = false
+    where id = ${productId} and deleted_at is null
+    returning slug
+  `
+  if (product) refreshProduct(productId, product.slug)
+  redirect('/admin/products?notice=deleted')
+}
+
 export async function advanceOrder(orderId: string, formData: FormData) {
   await requireAdmin()
   if (!isUuid(orderId)) notFound()
 
   const expected = readFormText(formData, 'status')
   const next = nextOrderStatus(expected)
-  if (!next) redirect('/admin/orders?notice=order-changed')
+  const detail = `/admin/orders/${orderId}`
+  if (!next) redirect(`${detail}?notice=order-changed`)
 
-  const sql = getSql()
-  // 동시에 누르더라도 화면에 표시된 상태에서 한 단계만 이동합니다.
-  const [order] = await sql<{ id: string }[]>`
+  // 동시에 누르더라도 현재 단계가 일치할 때만 상태를 바꿉니다.
+  const [order] = await getSql()<{ id: string }[]>`
     update sillage.orders
     set status = ${next}
     where id = ${orderId} and status = ${expected}
     returning id
   `
-  if (order) {
-    revalidatePath('/admin/orders')
-    revalidatePath('/account/orders')
-    revalidatePath(`/account/orders/${orderId}`)
-    revalidatePath(`/checkout/complete/${orderId}`)
+  if (order) refreshOrder(orderId)
+  redirect(`${detail}?notice=${order ? 'order-saved' : 'order-changed'}`)
+}
+
+export async function adminCancelOrder(orderId: string): Promise<never> {
+  await requireAdmin()
+  if (!isUuid(orderId)) notFound()
+
+  const cancelled = await cancelOrder(orderId, {})
+  if (cancelled === 'cancelled') {
+    refreshOrder(orderId)
+    revalidatePath('/')
+    revalidatePath('/perfumes')
+    revalidatePath('/perfumes/[slug]', 'page')
+    revalidatePath('/cart')
+    revalidatePath('/checkout')
+    revalidatePath('/quiz')
   }
   redirect(
-    `/admin/orders?notice=${order ? 'order-saved' : 'order-changed'}#order-${orderId}`,
+    `/admin/orders/${orderId}?notice=${cancelled === 'cancelled' ? 'cancelled' : 'order-changed'}`,
   )
+}
+
+function refreshOrder(orderId: string) {
+  revalidatePath('/admin')
+  revalidatePath('/admin/orders')
+  revalidatePath(`/admin/orders/${orderId}`)
+  revalidatePath('/admin/members/[id]', 'page')
+  revalidatePath('/account/orders')
+  revalidatePath(`/account/orders/${orderId}`)
+  revalidatePath(`/checkout/complete/${orderId}`)
 }
 
 function refreshProduct(id: string, slug: string) {
   revalidatePath('/')
+  revalidatePath('/admin')
   revalidatePath('/admin/products')
   revalidatePath(`/admin/products/${id}/edit`)
   revalidatePath('/perfumes')
   revalidatePath(`/perfumes/${slug}`)
+  revalidatePath('/reviews')
   revalidatePath('/cart')
   revalidatePath('/checkout')
   revalidatePath('/quiz')

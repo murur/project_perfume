@@ -22,8 +22,9 @@ export async function getOwnedOrder(
   if (!isUuid(orderId)) return null
 
   const sql = getSql()
-  const [order] = await sql<OrderSummary[]>`
-    select id, status, total_krw as "totalKrw", created_at as "createdAt"
+  const [order] = await sql<Omit<OrderDetail, 'items'>[]>`
+    select id, status, total_krw as "totalKrw", created_at as "createdAt",
+      shipping_name as "shippingName", shipping_phone as "shippingPhone", shipping_address as "shippingAddress"
     from sillage.orders where id = ${orderId} and user_id = ${userId}
   `
   if (!order) return null

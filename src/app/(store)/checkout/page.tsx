@@ -6,15 +6,45 @@ import { canOrderLine } from '@/features/cart/types'
 import { submitCheckout } from '@/features/orders/actions'
 import { CheckoutForm } from '@/features/orders/checkout-form'
 import { formatKrw } from '@/features/orders/presentation'
+import { isUuid } from '@/features/orders/types'
 
-export default async function CheckoutPage() {
-  const user = await requireUser()
-  const lines = await listCartLines(user.id)
+type Props = {
+  searchParams: Promise<{
+    selected?: string | string[]
+    item?: string | string[]
+  }>
+}
+
+export default async function CheckoutPage({ searchParams }: Props) {
+  const { selected, item } = await searchParams
+  const hasSelection = selected !== undefined || item !== undefined
+  const requested = typeof item === 'string' ? [item] : (item ?? [])
+  const productIds = new Set(requested.map((id) => id.toLowerCase()))
+  const validSelection =
+    (selected === undefined || selected === '1') &&
+    requested.length > 0 &&
+    productIds.size === requested.length &&
+    requested.every(isUuid)
+  const checkoutParams = new URLSearchParams({ selected: '1' })
+  if (validSelection)
+    for (const id of productIds) checkoutParams.append('item', id)
+  const checkoutUrl =
+    hasSelection && validSelection ? `/checkout?${checkoutParams}` : '/checkout'
+  const user = await requireUser(checkoutUrl)
+  const cart = await listCartLines(user.id)
+  const lines = hasSelection
+    ? cart.filter((line) => productIds.has(line.productId))
+    : cart
+  const selectionChanged =
+    hasSelection && (!validSelection || lines.length !== productIds.size)
   const total = lines.reduce(
     (sum, line) => sum + line.unitPriceKrw * line.quantity,
     0,
   )
-  const blocked = !lines.length || lines.some((line) => !canOrderLine(line))
+  const blocked =
+    selectionChanged ||
+    !lines.length ||
+    lines.some((line) => !canOrderLine(line))
   const quote = lines.map(({ productId, quantity, unitPriceKrw }) => ({
     productId,
     quantity,
@@ -65,9 +95,11 @@ export default async function CheckoutPage() {
         {blocked ? (
           <div className="grid justify-items-start gap-3">
             <p className="notice">
-              {lines.length
-                ? '주문할 수 없는 상품이 있습니다.'
-                : '장바구니가 비어 있습니다.'}
+              {selectionChanged
+                ? '장바구니에서 주문할 상품을 다시 선택해 주세요.'
+                : lines.length
+                  ? '주문할 수 없는 상품이 있습니다.'
+                  : '장바구니가 비어 있습니다.'}
             </p>
             <Link className="button" href="/cart">
               장바구니 확인
@@ -75,7 +107,12 @@ export default async function CheckoutPage() {
           </div>
         ) : (
           <CheckoutForm
-            action={submitCheckout.bind(null, randomUUID(), quote)}
+            action={submitCheckout.bind(null, randomUUID(), quote, checkoutUrl)}
+            defaults={{
+              name: user.name,
+              phone: user.phone,
+              address: user.address,
+            }}
           />
         )}
       </div>

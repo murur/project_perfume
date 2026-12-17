@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ProductPhoto } from '@/features/catalog/components/product-photo'
-import { listProducts } from '@/features/catalog/queries'
-import { families, formatPrice } from '@/features/catalog/types'
+import { listCatalogFamilies, listProducts } from '@/features/catalog/queries'
+import { formatPrice } from '@/features/catalog/types'
 import styles from '@/features/quiz/quiz.module.css'
 import { questions } from '@/features/quiz/questions'
 import {
@@ -28,6 +28,7 @@ export default async function QuizPage({
   const recommendations = complete
     ? rankPerfumes(await listProducts({ inStock: true }), scores)
     : []
+  const families = await listCatalogFamilies()
   const highestScore = Math.max(...Object.values(scores))
   const strongestFamilies = families.filter(
     ({ slug }) => scores[slug] === highestScore,

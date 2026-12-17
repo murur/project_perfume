@@ -10,7 +10,6 @@ export async function saveReview(
   _previousState: ReviewFormState,
   formData: FormData,
 ): Promise<ReviewFormState> {
-  const user = await requireUser()
   const productSlug = formData.get('productSlug')
   if (
     typeof productSlug !== 'string' ||
@@ -19,6 +18,10 @@ export async function saveReview(
   ) {
     return { message: '후기를 작성할 향수를 다시 선택해 주세요.' }
   }
+
+  const user = await requireUser(
+    `/reviews?product=${encodeURIComponent(productSlug)}`,
+  )
 
   const rating = formData.get('rating')
   if (typeof rating !== 'string' || !/^[1-5]$/.test(rating)) {
@@ -33,6 +36,11 @@ export async function saveReview(
   }
 
   const result = await getSql().begin(async (tx) => {
+    // 계정 탈퇴나 정지와 후기 저장이 가로지르지 않도록 계정 상태를 다시 확인합니다.
+    const [activeUser] =
+      await tx`select id from sillage.users where id = ${user.id} and status = 'active' for update`
+    if (!activeUser) return false
+
     const [product] = await tx<{ id: string }[]>`
       select id from sillage.products where slug = ${productSlug} and is_active for share
     `
@@ -51,6 +59,7 @@ export async function saveReview(
   if (!result) return { message: '판매 중인 향수를 선택해 주세요.' }
 
   revalidatePath('/reviews')
+  revalidatePath('/account/reviews')
   revalidatePath(`/perfumes/${productSlug}`)
   redirect(
     `/reviews?product=${encodeURIComponent(productSlug)}&saved=1#review-list`,

@@ -1,11 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ProductCard } from '@/features/catalog/components/product-card'
-import { listProducts } from '@/features/catalog/queries'
-import { families } from '@/features/catalog/types'
+import { listCatalogFamilies, listProducts } from '@/features/catalog/queries'
 
 export default async function HomePage() {
-  const featured = await listProducts({ limit: 3, inStock: true })
+  const [families, newest, featured] = await Promise.all([
+    listCatalogFamilies(),
+    listProducts({ limit: 3 }),
+    listProducts({ sort: 'popular', limit: 3, inStock: true }),
+  ])
 
   return (
     <div className="home">
@@ -72,7 +75,7 @@ export default async function HomePage() {
           <div className="section-heading">
             <div>
               <p className="eyebrow">The collection</p>
-              <h2 id="featured-title">먼저 만나볼 향</h2>
+              <h2 id="featured-title">추천 향수</h2>
             </div>
             <Link href="/perfumes" className="text-link">
               컬렉션 전체 보기 <span aria-hidden="true">↗</span>
@@ -80,6 +83,24 @@ export default async function HomePage() {
           </div>
           <div className="product-grid">
             {featured.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+      {newest.length > 0 && (
+        <section
+          className="container featured-section"
+          aria-labelledby="new-products"
+        >
+          <div className="section-heading">
+            <h2 id="new-products">신상품</h2>
+            <Link href="/perfumes" className="text-link">
+              최신 상품 보기 <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <div className="product-grid">
+            {newest.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

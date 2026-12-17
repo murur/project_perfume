@@ -3,6 +3,7 @@ import 'server-only'
 import { requireAdmin } from '@/features/auth/session'
 import { getSql } from '@/lib/db'
 import type { OrderStatus } from '@/features/orders/types'
+import { moderationPageSize } from './moderation-queries'
 
 export type AdminProduct = {
   id: string
@@ -40,10 +41,15 @@ type AdminOrder = {
   total_krw: number
   created_at: Date
   customer: string
+  customer_id: string
+  customer_status: string
+  shipping_name: string | null
+  shipping_phone: string | null
+  shipping_address: string | null
   items: OrderLine[]
 }
 
-export async function listAdminProducts() {
+export async function listAdminProducts(q: string, page: number) {
   await requireAdmin()
   const sql = getSql()
   return sql<
@@ -57,7 +63,10 @@ export async function listAdminProducts() {
     select p.id, p.brand, p.name, p.price_krw, p.stock, p.is_active, f.name as family_name
     from sillage.products p
     join sillage.fragrance_families f on f.slug = p.family_slug
+    where p.deleted_at is null
+      and (${q} = '' or strpos(lower(p.name || ' ' || p.brand || ' ' || f.name), lower(${q})) > 0)
     order by p.created_at desc, p.slug
+    limit ${moderationPageSize + 1} offset ${(page - 1) * moderationPageSize}
   `
 }
 
@@ -69,7 +78,7 @@ export async function getAdminProduct(id: string) {
       stock, top_notes, middle_notes, base_notes, seasons, longevity,
       image_url, source_url, is_active
     from sillage.products
-    where id = ${id}
+    where id = ${id} and deleted_at is null
   `
   return product
 }
@@ -82,11 +91,29 @@ export async function listAdminFamilies() {
   `
 }
 
-export async function listAdminOrders() {
+export async function listAdminOrders(status: OrderStatus | '', page: number) {
   await requireAdmin()
   const sql = getSql()
-  return sql<AdminOrder[]>`
-    select o.id, o.status, o.total_krw, o.created_at, u.name as customer,
+  return sql<
+    Omit<
+      AdminOrder,
+      'items' | 'shipping_name' | 'shipping_phone' | 'shipping_address'
+    >[]
+  >`
+    select o.id, o.status, o.total_krw, o.created_at, u.id as customer_id, u.status as customer_status, u.name as customer
+    from sillage.orders o join sillage.users u on u.id = o.user_id
+    where (${status} = '' or o.status = ${status})
+    order by o.created_at desc, o.id desc
+    limit ${moderationPageSize + 1} offset ${(page - 1) * moderationPageSize}
+  `
+}
+
+export async function getAdminOrder(id: string) {
+  await requireAdmin()
+  const sql = getSql()
+  const [order] = await sql<AdminOrder[]>`
+    select o.id, o.status, o.total_krw, o.created_at, u.id as customer_id, u.status as customer_status, u.name as customer,
+      o.shipping_name, o.shipping_phone, o.shipping_address,
       coalesce(
         jsonb_agg(
           jsonb_build_object('id', i.product_id, 'name', i.product_name, 'volume', i.volume_ml,
@@ -97,7 +124,8 @@ export async function listAdminOrders() {
     from sillage.orders o
     join sillage.users u on u.id = o.user_id
     left join sillage.order_items i on i.order_id = o.id
-    group by o.id, u.name
-    order by o.created_at desc, o.id
+    where o.id = ${id}
+    group by o.id, u.id
   `
+  return order
 }

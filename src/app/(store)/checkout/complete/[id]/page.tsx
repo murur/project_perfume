@@ -3,14 +3,16 @@ import { notFound } from 'next/navigation'
 import { requireUser } from '@/features/auth/session'
 import { OrderSummary } from '@/features/orders/order-summary'
 import { getOwnedOrder } from '@/features/orders/queries'
+import { isUuid } from '@/features/orders/types'
 
 export default async function CheckoutCompletePage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
-  const user = await requireUser()
   const { id } = await params
+  if (!isUuid(id)) notFound()
+  const user = await requireUser(`/checkout/complete/${id}`)
   const order = await getOwnedOrder(user.id, id)
   if (!order) notFound()
 

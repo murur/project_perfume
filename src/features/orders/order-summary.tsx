@@ -41,6 +41,22 @@ export function OrderSummary({ order }: { order: OrderDetail }) {
           </li>
         ))}
       </ul>
+      {order.shippingName && order.shippingPhone && order.shippingAddress && (
+        <dl className="grid gap-3 text-sm sm:grid-cols-2 [&_dt]:font-medium [&_dt]:text-[var(--muted)]">
+          <div>
+            <dt>받는 분</dt>
+            <dd className="wrap-anywhere">{order.shippingName}</dd>
+          </div>
+          <div>
+            <dt>연락처</dt>
+            <dd className="wrap-anywhere">{order.shippingPhone}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt>배송 주소</dt>
+            <dd className="wrap-anywhere">{order.shippingAddress}</dd>
+          </div>
+        </dl>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--panel)] p-3">
         <p>결제 금액</p>
         <p className="text-lg font-semibold tabular-nums">

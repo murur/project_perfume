@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import { ProductCard } from '@/features/catalog/components/product-card'
-import { listProducts } from '@/features/catalog/queries'
-import { families, sortOptions } from '@/features/catalog/types'
+import {
+  catalogPageSize,
+  getCatalogPage,
+  listCatalogFamilies,
+} from '@/features/catalog/queries'
+import { RecentProducts } from '@/features/catalog/components/recent-products'
+import { sortOptions } from '@/features/catalog/types'
 import { hasDatabase } from '@/lib/db'
 import Link from 'next/link'
 
@@ -10,6 +15,7 @@ export const metadata: Metadata = { title: '향수 컬렉션' }
 export default async function PerfumesPage({
   searchParams,
 }: PageProps<'/perfumes'>) {
+  const families = await listCatalogFamilies()
   const params = await searchParams
   const q = typeof params.q === 'string' ? params.q.trim().slice(0, 100) : ''
   const family =
@@ -17,7 +23,25 @@ export default async function PerfumesPage({
   const sort =
     sortOptions.find((option) => option.value === params.sort)?.value ??
     'latest'
-  const products = await listProducts({ q, family, sort })
+  const requestedPage =
+    typeof params.page === 'string' && /^[1-9]\d{0,4}$/.test(params.page)
+      ? Number(params.page)
+      : 1
+  const { products, total, page } = await getCatalogPage({
+    q,
+    family,
+    sort,
+    page: requestedPage,
+  })
+  const pages = Math.ceil(total / catalogPageSize)
+  const pageHref = (number: number) => {
+    const query = new URLSearchParams()
+    if (q) query.set('q', q)
+    if (family) query.set('family', family)
+    if (sort !== 'latest') query.set('sort', sort)
+    if (number > 1) query.set('page', String(number))
+    return `/perfumes${query.size ? '?' + query.toString() : ''}#catalog-results`
+  }
 
   return (
     <section className="container page-section catalog-page">
@@ -39,7 +63,7 @@ export default async function PerfumesPage({
           <input
             name="q"
             type="search"
-            placeholder="향수 이름 또는 브랜드"
+            placeholder="향수 이름, 브랜드 또는 노트"
             maxLength={100}
             defaultValue={q}
           />
@@ -69,8 +93,8 @@ export default async function PerfumesPage({
           검색
         </button>
       </form>
-      <div className="catalog-results">
-        <p>{products.length}개의 향수</p>
+      <div className="catalog-results" id="catalog-results">
+        <p>향수 {total.toLocaleString('ko-KR')}개</p>
         {(q || family || sort !== 'latest') && (
           <Link className="text-link" href="/perfumes">
             조건 초기화
@@ -97,6 +121,27 @@ export default async function PerfumesPage({
           )}
         </div>
       )}
+      {pages > 1 && (
+        <nav
+          aria-label="상품 페이지"
+          className="flex items-center justify-center gap-4 pt-8"
+        >
+          {page > 1 && (
+            <Link className="button-outline" href={pageHref(page - 1)}>
+              이전
+            </Link>
+          )}
+          <span className="text-sm tabular-nums">
+            {page} / {pages} 페이지
+          </span>
+          {page < pages && (
+            <Link className="button-outline" href={pageHref(page + 1)}>
+              다음
+            </Link>
+          )}
+        </nav>
+      )}
+      <RecentProducts />
     </section>
   )
 }

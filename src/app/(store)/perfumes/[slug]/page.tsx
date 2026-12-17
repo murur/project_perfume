@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { addToCart } from '@/features/cart/actions'
+import { RecentProducts } from '@/features/catalog/components/recent-products'
+import { WishlistControl } from '@/features/wishlist/wishlist-control'
 import { ProductPhoto } from '@/features/catalog/components/product-photo'
 import { getProduct } from '@/features/catalog/queries'
 import { formatPrice } from '@/features/catalog/types'
@@ -100,9 +102,13 @@ export default async function ProductPage({
               </div>
             )}
           </dl>
+          <p className="text-sm text-[var(--muted)]" role="status">
+            {product.stock ? `판매 중 · 재고 ${product.stock}개` : '품절'}
+          </p>
           {product.stock ? (
             <form action={addToCart} className="detail-form">
               <input type="hidden" name="productId" value={product.id} />
+              <input type="hidden" name="productSlug" value={product.slug} />
               <label className="field">
                 <span>수량</span>
                 <input
@@ -119,10 +125,13 @@ export default async function ProductPage({
               </button>
             </form>
           ) : (
-            <p className="notice" role="status">
-              현재 품절입니다.
-            </p>
+            <div className="detail-form">
+              <button type="button" className="button" disabled>
+                품절
+              </button>
+            </div>
           )}
+          <WishlistControl productId={product.id} productSlug={product.slug} />
           {source && (
             <p>
               <a className="text-link" href={source} rel="noopener noreferrer">
@@ -166,6 +175,7 @@ export default async function ProductPage({
           </Link>
         )}
       </section>
+      <RecentProducts slug={product.slug} name={product.name} />
     </div>
   )
 }

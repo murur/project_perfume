@@ -28,6 +28,7 @@ export const families = [
 
 export const sortOptions = [
   { value: 'latest', label: '최신순' },
+  { value: 'popular', label: '인기순' },
   { value: 'price_asc', label: '낮은 가격순' },
   { value: 'price_desc', label: '높은 가격순' },
 ]

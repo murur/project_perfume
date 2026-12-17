@@ -1,6 +1,10 @@
 import Link from 'next/link'
 import { requireUser } from '@/features/auth/session'
-import { removeFromCart, updateCartQuantity } from '@/features/cart/actions'
+import {
+  clearCart,
+  removeFromCart,
+  updateCartQuantity,
+} from '@/features/cart/actions'
 import { listCartLines } from '@/features/cart/queries'
 import {
   canOrderLine,
@@ -9,11 +13,12 @@ import {
   type CartStatus,
 } from '@/features/cart/types'
 import { formatKrw } from '@/features/orders/presentation'
+import { PendingButton } from '@/features/orders/pending-button'
 
 type Props = { searchParams: Promise<{ status?: string | string[] }> }
 
 export default async function CartPage({ searchParams }: Props) {
-  const user = await requireUser()
+  const user = await requireUser('/cart')
   const { status } = await searchParams
   const lines = await listCartLines(user.id)
   const message =
@@ -24,7 +29,7 @@ export default async function CartPage({ searchParams }: Props) {
     (sum, line) => sum + line.unitPriceKrw * line.quantity,
     0,
   )
-  const hasUnavailable = lines.some((line) => !canOrderLine(line))
+  const hasAvailable = lines.some(canOrderLine)
 
   return (
     <section className="container py-12 md:py-20">
@@ -34,7 +39,7 @@ export default async function CartPage({ searchParams }: Props) {
       </header>
 
       {message && (
-        <p className="notice mb-5" role="status">
+        <p className="notice toast mb-5" role="status">
           {message}
         </p>
       )}
@@ -58,21 +63,39 @@ export default async function CartPage({ searchParams }: Props) {
                 className="grid gap-3 py-5 first:pt-0 last:pb-0"
               >
                 <div className="flex flex-wrap justify-between gap-x-5 gap-y-2">
-                  <div>
-                    <p className="text-sm text-[var(--muted)]">{line.brand}</p>
-                    {line.isActive ? (
-                      <Link
-                        className="font-medium underline-offset-4 hover:underline"
-                        href={`/perfumes/${line.slug}`}
-                      >
-                        {line.name}
-                      </Link>
-                    ) : (
-                      <p className="font-medium">{line.name}</p>
-                    )}
-                    <p className="mt-1 text-sm text-[var(--muted)]">
-                      {line.volumeMl} ml · {formatKrw(line.unitPriceKrw)}
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <label className="mt-1 inline-flex min-h-7 min-w-7 items-start justify-center">
+                      <input
+                        type="checkbox"
+                        name="item"
+                        value={line.productId}
+                        form="cart-selection"
+                        defaultChecked={canOrderLine(line)}
+                        disabled={!canOrderLine(line)}
+                        className="size-5 accent-[var(--accent)]"
+                      />
+                      <span className="sr-only">
+                        {line.name} 주문 상품으로 선택
+                      </span>
+                    </label>
+                    <div>
+                      <p className="text-sm text-[var(--muted)]">
+                        {line.brand}
+                      </p>
+                      {line.isActive ? (
+                        <Link
+                          className="font-medium underline-offset-4 hover:underline"
+                          href={`/perfumes/${line.slug}`}
+                        >
+                          {line.name}
+                        </Link>
+                      ) : (
+                        <p className="font-medium">{line.name}</p>
+                      )}
+                      <p className="mt-1 text-sm text-[var(--muted)]">
+                        {line.volumeMl} ml · {formatKrw(line.unitPriceKrw)}
+                      </p>
+                    </div>
                   </div>
                   <p className="font-semibold tabular-nums">
                     {formatKrw(line.unitPriceKrw * line.quantity)}
@@ -108,9 +131,9 @@ export default async function CartPage({ searchParams }: Props) {
                           required
                         />
                       </label>
-                      <button className="button-outline" type="submit">
+                      <PendingButton className="button-outline">
                         수량 변경
-                      </button>
+                      </PendingButton>
                     </form>
                   )}
                   <form action={removeFromCart}>
@@ -119,13 +142,12 @@ export default async function CartPage({ searchParams }: Props) {
                       name="productId"
                       value={line.productId}
                     />
-                    <button
+                    <PendingButton
                       className="button-outline"
-                      type="submit"
-                      aria-label={`${line.name} 삭제`}
+                      label={`${line.name} 삭제`}
                     >
                       삭제
-                    </button>
+                    </PendingButton>
                   </form>
                 </div>
               </li>
@@ -134,18 +156,29 @@ export default async function CartPage({ searchParams }: Props) {
 
           <aside className="form-panel grid gap-4" aria-label="예상 결제 금액">
             <div className="flex flex-wrap justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--panel)] p-3">
-              <h2 className="font-medium">상품 합계</h2>
+              <h2 className="font-medium">전체 상품 합계</h2>
               <p className="font-semibold tabular-nums">{formatKrw(total)}</p>
             </div>
-            {hasUnavailable ? (
-              <p className="notice">
-                재고가 부족하거나 판매가 끝난 상품을 변경해 주세요.
-              </p>
+            {hasAvailable ? (
+              <form id="cart-selection" action="/checkout" method="get">
+                <input type="hidden" name="selected" value="1" />
+                <button className="button" type="submit">
+                  선택 상품 주문하기
+                </button>
+              </form>
             ) : (
-              <Link className="button" href="/checkout">
-                주문하기
-              </Link>
+              <p className="notice">
+                주문 가능한 상품이 없습니다. 상품 수량과 재고를 확인해 주세요.
+              </p>
             )}
+            <form action={clearCart}>
+              <PendingButton
+                className="button-outline"
+                confirm="장바구니의 상품을 모두 지울까요?"
+              >
+                장바구니 비우기
+              </PendingButton>
+            </form>
             <Link className="button-outline" href="/perfumes">
               쇼핑 계속하기
             </Link>

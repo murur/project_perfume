@@ -20,6 +20,7 @@ export function AuthForm({
   )
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
+  const [username, setUsername] = useState('')
 
   return (
     <form action={formAction} className="grid gap-5" aria-busy={pending}>
@@ -38,18 +39,38 @@ export function AuthForm({
             aria-describedby={state.errors?.name ? 'name-error' : undefined}
           />
           {state.errors?.name && (
-            <span className="text-[#862e29]" id="name-error" role="alert">
+            <span className="text-[var(--danger)]" id="name-error" role="alert">
               {state.errors.name}
             </span>
           )}
         </label>
       )}
+      {signingUp && (
+        <label className="field">
+          아이디
+          <input
+            name="username"
+            autoComplete="username"
+            required
+            minLength={3}
+            maxLength={40}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            aria-invalid={!!state.errors?.username}
+          />
+          {state.errors?.username && (
+            <span className="text-[var(--danger)]" role="alert">
+              {state.errors.username}
+            </span>
+          )}
+        </label>
+      )}
       <label className="field">
-        이메일
+        {signingUp ? '이메일' : '아이디 또는 이메일'}
         <input
           name="email"
-          type="email"
-          autoComplete="username"
+          type={signingUp ? 'email' : 'text'}
+          autoComplete={signingUp ? 'email' : 'username'}
           required
           maxLength={254}
           value={email}
@@ -58,7 +79,7 @@ export function AuthForm({
           aria-describedby={state.errors?.email ? 'email-error' : undefined}
         />
         {state.errors?.email && (
-          <span className="text-[#862e29]" id="email-error" role="alert">
+          <span className="text-[var(--danger)]" id="email-error" role="alert">
             {state.errors.email}
           </span>
         )}
@@ -81,17 +102,46 @@ export function AuthForm({
           }
         />
         {state.errors?.password ? (
-          <span className="text-[#862e29]" id="password-error" role="alert">
+          <span
+            className="text-[var(--danger)]"
+            id="password-error"
+            role="alert"
+          >
             {state.errors.password}
           </span>
         ) : signingUp ? (
-          <span className="font-normal text-[#62544c]" id="password-hint">
+          <span className="font-normal text-[var(--muted)]" id="password-hint">
             15~128자로 입력해 주세요.
           </span>
         ) : null}
       </label>
+      {signingUp && (
+        <label className="field">
+          비밀번호 확인
+          <input
+            name="confirmation"
+            type="password"
+            autoComplete="new-password"
+            required
+            maxLength={256}
+            aria-invalid={!!state.errors?.confirmation}
+            aria-describedby={
+              state.errors?.confirmation ? 'confirmation-error' : undefined
+            }
+          />
+          {state.errors?.confirmation && (
+            <span
+              className="text-[var(--danger)]"
+              id="confirmation-error"
+              role="alert"
+            >
+              {state.errors.confirmation}
+            </span>
+          )}
+        </label>
+      )}
       {state.message && (
-        <p className="notice text-sm text-[#862e29]" role="alert">
+        <p className="notice text-sm" role="alert">
           {state.message}
         </p>
       )}

@@ -1,6 +1,11 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { updateStock, updateVisibility } from '@/features/admin/actions'
+import {
+  deleteProduct,
+  updateStock,
+  updateVisibility,
+} from '@/features/admin/actions'
+import { ModerationForm } from '@/features/admin/moderation-form'
 import { ProductForm } from '@/features/admin/product-form'
 import { intLimit } from '@/features/admin/product-form-data'
 import { getAdminProduct, listAdminFamilies } from '@/features/admin/queries'
@@ -109,6 +114,21 @@ export default async function EditProductPage({
               </button>
             </div>
           </form>
+          <section className={styles.panel} aria-labelledby="delete-product">
+            <div>
+              <h2 className={styles.sectionTitle} id="delete-product">
+                상품 삭제
+              </h2>
+              <p className={styles.meta}>
+                상품이 매장에서 제거됩니다. 기존 주문 기록은 보존됩니다.
+              </p>
+            </div>
+            <ModerationForm
+              action={deleteProduct.bind(null, id)}
+              label="상품 삭제"
+              confirmText="상품을 매장에서 제거할까요? 기존 주문은 유지됩니다."
+            />
+          </section>
         </div>
       </div>
     </>

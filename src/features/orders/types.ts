@@ -3,6 +3,7 @@ export const orderStatuses = [
   'preparing',
   'shipped',
   'delivered',
+  'cancelled',
 ] as const
 export type OrderStatus = (typeof orderStatuses)[number]
 
@@ -17,6 +18,12 @@ export type CheckoutQuoteLine = {
   productId: string
   quantity: number
   unitPriceKrw: number
+}
+
+export type ShippingDetails = {
+  name: string
+  phone: string
+  address: string
 }
 
 export type OrderSummary = {
@@ -34,4 +41,9 @@ export type OrderLine = {
   quantity: number
 }
 
-export type OrderDetail = OrderSummary & { items: OrderLine[] }
+export type OrderDetail = OrderSummary & {
+  items: OrderLine[]
+  shippingName: string | null
+  shippingPhone: string | null
+  shippingAddress: string | null
+}

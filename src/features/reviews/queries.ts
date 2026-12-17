@@ -35,7 +35,7 @@ async function findReviews(
     from sillage.reviews r
     join sillage.products p on p.id = r.product_id
     join sillage.users u on u.id = r.user_id
-    where p.is_active ${byProduct}
+    where p.is_active and not r.hidden and u.status <> 'deleted' ${byProduct}
     order by r.created_at desc, r.id desc
     limit ${limit} offset ${offset}
   `
@@ -108,4 +108,21 @@ export async function getOwnReview(
     where r.user_id = ${userId} and p.slug = ${slug} and p.is_active
   `
   return review ?? null
+}
+
+export function listOwnReviews(userId: string) {
+  const sql = getSql()
+  return sql<
+    (Pick<Review, 'id' | 'productSlug' | 'productName' | 'rating' | 'body'> & {
+      published: boolean
+      productAvailable: boolean
+    })[]
+  >`
+    select r.id, r.rating, r.body, p.slug as "productSlug", p.name as "productName",
+      (p.is_active and not r.hidden) as published, p.is_active as "productAvailable"
+    from sillage.reviews r
+    join sillage.products p on p.id = r.product_id
+    where r.user_id = ${userId}
+    order by r.updated_at desc, r.id desc
+  `
 }

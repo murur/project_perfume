@@ -12,6 +12,7 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   preparing: '상품 준비 중',
   shipped: '배송 중',
   delivered: '배송 완료',
+  cancelled: '주문 취소',
 }
 
 export function formatKrw(amount: number) {
